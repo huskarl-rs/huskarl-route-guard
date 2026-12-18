@@ -5,8 +5,8 @@ request. Include every downstream component, not just the final server. The libr
 cannot infer these behaviors from a framework name or inspect the deployment.
 
 For a direct connection to a tested backend, start with
-[Tested deployments](crate::_docs::reference::deployments). It lists exact
-versions, server configurations, guard settings, and the evidence supporting each
+[Tested deployments](crate::_docs::reference::deployments). It lists server
+configurations, guard settings, and the evidence supporting each
 recommendation, including a separately specified proxy-chain profile.
 The [topology explanation](crate::_docs::explanation::topology) shows where the guard
 sits in those tests and what changes when several downstream chains are reachable.

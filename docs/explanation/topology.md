@@ -59,8 +59,8 @@ GET-only child to its parent's POST handler. Guard registrations must represent
 those behaviors as well as the parsing settings. A decode-depth change cannot
 repair a missing method-policy registration.
 
-The [deployment reference](crate::_docs::reference::deployments) records the exact
-versions, configurations, method-registration requirements, and removal-test
+The [deployment reference](crate::_docs::reference::deployments) records the tested
+configurations, method-registration requirements, and removal-test
 counterexamples. The [testing explanation](crate::_docs::explanation::testing)
 describes how accepted requests supply the evidence. A new intermediary, middleware
 rewrite, or dispatch configuration changes the deployment being evaluated.

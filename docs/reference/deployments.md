@@ -1,8 +1,9 @@
 # Tested deployments
 
-These recommendations apply to the particular versions, configurations, and routing
-scope below. The direct profiles have **no intermediate proxy between the guard
-and the backend**; the separate NGINX profiles specify their entire chains.
+These recommendations apply to the versions tested by the conformance suite
+and the configurations and routing scope described below. Direct profiles have
+**no intermediate proxy between the guard and the backend**. Each proxy
+profile specifies the entire chain.
 The supported claim is that these configurations passed the downstream route-confusion
 tests. This is bounded evidence, not an exhaustive safety guarantee or a claim about
 every application using the same framework.
@@ -14,11 +15,11 @@ request targets when forwarding. See
 [Why downstream parsing matters](crate::_docs::explanation::topology) for the
 tested topology and the implications of selecting among multiple backends.
 
-## Direct versions and configurations
+All fixtures run on Linux. The [conformance fixtures](https://github.com/huskarl-rs/huskarl-route-guard-conformance/tree/main/tests/downstream)
+pin server, runtime, and dependency versions. To reproduce a particular run,
+use the fixture files at the conformance revision recorded for that run.
 
-All fixtures run on Linux. Node-based fixtures use Node.js 24.21.0. Container image
-digests and dependency lockfiles in the [conformance repository](https://github.com/huskarl-rs/huskarl-route-guard-conformance)
-under `tests/downstream/` fix the tested environment.
+## Direct configurations
 
 Every row uses [`DecodeDepth::UpToOne`](crate::DecodeDepth::UpToOne), the default
 [`GuardMode::RejectAmbiguous`](crate::GuardMode::RejectAmbiguous), and the built-in
@@ -27,16 +28,16 @@ default. All profiles now use default backslash handling.
 
 | Software | Tested backend configuration | Guard case declaration | Additional structural classes |
 |---|---|---|---|
-| Apache HTTP Server 2.4.68 | Static files; `AllowEncodedSlashes Off`; `MergeSlashes On` | `Sensitive` | None |
-| Apache HTTP Server 2.4.68 | Static files; `AllowEncodedSlashes On`; `MergeSlashes On` | `Sensitive` | None |
-| Apache HTTP Server 2.4.68 | Static files; `AllowEncodedSlashes NoDecode`; `MergeSlashes On` | `Sensitive` | None |
-| Express 5.2.1 | `express.Router()` with default options | `Insensitive` | None |
-| Express 5.2.1 | `express.Router({ caseSensitive: false, strict: true })` | `Insensitive` | None |
-| Express 5.2.1 | `express.Router({ caseSensitive: true, strict: true })` | `Sensitive` | None |
-| Tomcat 11.0.26 / Spring MVC 7.0.8 | Embedded Tomcat; explicit connector options; case-sensitive `PathPatternParser` | `Sensitive` | None |
-| Go 1.27.1 | Standard-library `net/http.ServeMux`; modern method/wildcard patterns | `Sensitive` | None |
-| Axum 0.8.9 | Direct routes and fallback, without path-rewriting middleware | `Sensitive` | None |
-| `SvelteKit` 2.70.3 | Production `adapter-node` 5.5.7; rest-parameter endpoints | `Sensitive` | None |
+| Apache HTTP Server | Static files; `AllowEncodedSlashes Off`; `MergeSlashes On` | `Sensitive` | None |
+| Apache HTTP Server | Static files; `AllowEncodedSlashes On`; `MergeSlashes On` | `Sensitive` | None |
+| Apache HTTP Server | Static files; `AllowEncodedSlashes NoDecode`; `MergeSlashes On` | `Sensitive` | None |
+| Express | `express.Router()` with default options | `Insensitive` | None |
+| Express | `express.Router({ caseSensitive: false, strict: true })` | `Insensitive` | None |
+| Express | `express.Router({ caseSensitive: true, strict: true })` | `Sensitive` | None |
+| Tomcat / Spring MVC | Embedded Tomcat; explicit connector options; case-sensitive `PathPatternParser` | `Sensitive` | None |
+| Go | Standard-library `net/http.ServeMux`; modern method/wildcard patterns | `Sensitive` | None |
+| Axum | Direct routes and fallback, without path-rewriting middleware | `Sensitive` | None |
+| `SvelteKit` | Production `adapter-node`; rest-parameter endpoints | `Sensitive` | None |
 
 Apache uses a case-sensitive container filesystem, `AllowOverride None`,
 `Options None`, and `AcceptPathInfo Off`. The fixture has no aliases, rewrite rules,
@@ -49,7 +50,7 @@ three forms with its native router. The `SvelteKit` fixture uses `[...rest]` end
 under the corresponding prefixes, with a public fallback. None authorizes individual
 objects using decoded route captures. Full server setup lives alongside each fixture.
 
-The Tomcat–Spring fixture embeds Tomcat 11.0.26 with Spring MVC 7.0.8 on Java 21.
+The Tomcat–Spring fixture embeds Tomcat with Spring MVC.
 It explicitly sets UTF-8 URI decoding, `encodedSolidusHandling=reject`,
 `encodedReverseSolidusHandling=decode`, `allowBackslash=false`, and
 `rejectSuspiciousURIs=false`. The root `DispatcherServlet` uses a case-sensitive
@@ -72,8 +73,8 @@ The Go fixture uses `net/http.Server` and the modern `net/http.ServeMux`, with
 rewriting middleware. Fixed probes distinguish decoded content (`/%61dmin/probe.txt`
 reaches admin) from encoded separators (`/admin%2fprobe.txt` reaches public).
 Raw dot segments and repeated slashes redirect, while escaped dot segments remain
-part of routing. See the [ServeMux reference](https://pkg.go.dev/net/http@go1.27.1#ServeMux)
-and `tests/downstream/go/README.md`. The fixture does not test `http.FileServer`,
+part of routing. See the [ServeMux reference](https://pkg.go.dev/net/http#ServeMux)
+and the [Go fixture guide](https://github.com/huskarl-rs/huskarl-route-guard-conformance/tree/main/tests/downstream/go). The fixture does not test `http.FileServer`,
 legacy Go 1.21 routing, or authorization based on captured wildcard values.
 
 ## Guard configuration
@@ -210,7 +211,7 @@ do not extend to it automatically.
 
 ## Tested two-decode chain: NGINX to Apache
 
-The `nginx-apache/DecodedUri` profile pins NGINX 1.28.0 in front of Apache 2.4.68,
+The `nginx-apache/DecodedUri` profile runs NGINX in front of Apache,
 with Apache's `AllowEncodedSlashes On` and the static-file settings above. Only the
 proxy port is published; Apache is reached over an isolated Docker network.
 The relevant NGINX configuration is:
@@ -278,8 +279,7 @@ order, and `profiles.rs` assigns explicit guard settings and behavioral witnesse
 | `nginx-raw-nginx-apache` | NGINX original request URI → NGINX decoded URI → Apache | `UpToTwo` |
 | `apache-proxy-nginx-express` | Apache reverse proxy → NGINX decoded URI → Express | `UpToOne` |
 
-These profiles use the pinned versions above, `Sensitive`, default structural
-classes, `RejectAmbiguous`, and their origin's method registrations. The Apache
+These profiles use `Sensitive`, default structural classes, `RejectAmbiguous`, and their origin's method registrations. The Apache
 reverse proxy uses native `mod_proxy_http`,
 [`ProxyPass ... nocanon`](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#proxypass),
 `AllowEncodedSlashes NoDecode`, and `MergeSlashes On`. NGINX original-URI forwarding
