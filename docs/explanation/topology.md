@@ -44,7 +44,8 @@ from counting proxy processes. Other NGINX forwarding configurations need their
 own validation.
 
 The test runner also supports multiple proxy types and multiple hops, described
-as an ordered proxy list plus an origin in `tests/downstream/topologies.tsv`.
+as an ordered proxy list plus an origin in the
+[conformance topology registry](https://github.com/huskarl-rs/huskarl-route-guard-conformance/blob/main/tests/downstream/topologies.tsv).
 Fixtures include raw and decoded NGINX forwarding and Apache reverse proxying.
 For example, two decoded NGINX hops before Express require `UpToTwo`, whereas
 the tested Apache reverse proxy followed by one decoded NGINX hop before Express

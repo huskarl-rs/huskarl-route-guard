@@ -146,7 +146,7 @@ timeout. These are triage notes, not permanent mutation exclusions:
 
 | Mutation | Rationale |
 | --- | --- |
-| `interpretations_deny` early-return condition: `||` → `&&` | Changes which precise checks are skipped; the final structural denial still applies. |
+| `interpretations_deny` early-return condition: `\|\|` → `&&` | Changes which precise checks are skipped. The final structural denial still applies. |
 | Same condition's length comparison: `>` → `==` | Verdict-redundant under the check ordering described below. |
 | Same length comparison: `>` → `<` | Skips precise comparisons for short structural paths. Two 100,000-case trials found no relocation; see the [content-prefix argument](crate::_docs::explanation::decision#when-uniform-coverage-subsumes-precise-comparisons). |
 | Same length comparison: `>` → `>=` | Same ordering rationale. |
@@ -172,15 +172,17 @@ invariants; surviving a mutation run alone does not establish equivalence.
 See [Tested deployments](crate::_docs::reference::deployments) for the
 versioned configuration recommendations supported by these tests.
 
-These tests challenge deployment assumptions behind configuration recommendations.
+The [conformance repository](https://github.com/huskarl-rs/huskarl-route-guard-conformance)
+tests the assumptions behind deployment recommendations. In that checkout,
 `mise run test-downstream` runs the ignored `tests/downstream.rs` integration test
 against pinned Linux Apache, Express, Axum, `SvelteKit` adapter-node, and
 Tomcat–Spring MVC, and Go standard-library `ServeMux` fixtures,
 plus configurable NGINX and Apache reverse proxy chains, including multiple hops.
 The topology registry separates origin fixtures from ordered proxy configurations;
 every complete chain retains explicit guard recommendations and witnesses.
-The same command works on macOS and Linux with a local Docker daemon; an Ubuntu
-GitHub Actions matrix runs it in CI. Ordinary tests use `mise run test` without Docker.
+The same command works on macOS and Linux with a local Docker daemon.
+The conformance repository runs these tests on Ubuntu against the library's
+`main` branch. Library CI runs independently without the server fixtures.
 
 The same input corpus is evaluated against each recommended guard configuration
 and seven policy layouts, including public exact/parameterized exceptions under a
@@ -212,7 +214,7 @@ NGINX forwarding and Apache's `nocanon` reverse proxying have separate probes to
 pin their behavior. Runner tests check hop ordering, entry-only port publishing,
 image reuse, and cleanup/log retention on failure without requiring Docker.
 
-The 7,024-path corpus combines raw, encoded, and double-encoded grammar delimiters
+The shared corpus combines raw, encoded, and double-encoded grammar delimiters
 at segment boundaries, midpoints, and suffixes with targeted content escapes,
 separator transformations, and case variants. GET and HEAD run across all
 layouts; POST exercises a layout with method-specific registrations and gaps.
@@ -229,7 +231,7 @@ infrastructure failures. Reports separate
 recommended and weakened configurations, including every accepted-request
 counterexample. These are bounded GET/HEAD/POST routing and static-file baselines, not proof
 for arbitrary deployments or all inputs. Setup, configuration advice, and report
-format are documented in `tests/downstream/README.md` in the repository.
+format are documented in the [runner guide](https://github.com/huskarl-rs/huskarl-route-guard-conformance/blob/main/tests/downstream/README.md).
 
 ## Performance regression suite
 

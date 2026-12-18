@@ -10,7 +10,17 @@ documentation = "https://docs.rs/huskarl-route-guard"
 license = "MIT OR Apache-2.0"
 keywords = ["security", "authorization", "routing", "path-traversal"]
 categories = ["authentication", "web-programming"]
-exclude = ["src/__fuzz__/**"]
+include = [
+    "/src/**/*.rs",
+    "/docs/**/*.md",
+    "/tests/**/*.rs",
+    "/benches/**/*.rs",
+    "/proptest-regressions/**",
+    "/LICENSE-*",
+    "/README.md",
+    "/SECURITY.md",
+    "/Cargo.lock",
+]
 
 [dependencies]
 http = "1"

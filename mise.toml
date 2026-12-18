@@ -19,34 +19,6 @@ description = "Benchmark request resolution and route-table construction"
 run = ["cargo test --locked --all-targets", "cargo test --locked --doc"]
 description = "Run ordinary tests, benchmark smoke checks, and documentation tests (no Docker)"
 
-[tasks.test-apache]
-run = "bash scripts/test-downstream.sh apache"
-description = "Differential baseline against Linux Apache in Docker (macOS/Linux)"
-
-[tasks.test-downstream]
-run = "bash scripts/test-downstream.sh"
-description = "Differential baselines in Docker; optionally select deployments from tests/downstream/topologies.tsv"
-
-[tasks.test-downstream-search]
-run = "ROUTE_GUARD_DOWNSTREAM_SEED=${ROUTE_GUARD_DOWNSTREAM_SEED:-random} bash scripts/test-downstream.sh"
-description = "Downstream baselines plus seeded composed-mutation search; set ROUTE_GUARD_DOWNSTREAM_SEED and ROUTE_GUARD_DOWNSTREAM_BUDGET to reproduce"
-
-[tasks.test-express]
-run = "bash scripts/test-downstream.sh express"
-description = "Differential baseline against Express in Docker"
-
-[tasks.test-axum]
-run = "bash scripts/test-downstream.sh axum"
-description = "Differential baseline against Axum in Docker"
-
-[tasks.test-sveltekit]
-run = "bash scripts/test-downstream.sh sveltekit"
-description = "Differential baseline against SvelteKit adapter-node in Docker"
-
-[tasks.test-nginx-apache]
-run = "bash scripts/test-downstream.sh nginx-apache"
-description = "Two-decode NGINX normalized-URI proxy to Apache baseline"
-
 # Coverage-guided fuzzing of a bolero target (needs nightly for libFuzzer). Primes the live
 # corpus from the committed seeds in `fuzz-corpus/` so a run starts warm, then fuzzes.
 # Targets are addressed by their fully-qualified name (see `cargo bolero list`); extra args
@@ -71,19 +43,3 @@ description = "Audit guard and scanner mutations; preserve outcomes under target
 [tasks.mutation-property]
 run = "bash scripts/mutation-test.sh property"
 description = "Verify the soundness property detects four fail-open guard mutations"
-
-[tasks.test-nginx-express]
-run = "bash scripts/test-downstream.sh nginx-express"
-description = "NGINX decoded-URI proxy to Express delimiter-reparsing baseline"
-
-[tasks.test-tomcat-spring]
-run = "bash scripts/test-downstream.sh tomcat-spring"
-description = "Tomcat and Spring MVC native PathPattern routing baseline"
-
-[tasks.test-go]
-run = "bash scripts/test-downstream.sh go"
-description = "Go standard-library net/http.ServeMux downstream baseline"
-
-[tasks.test-nginx-go]
-run = "bash scripts/test-downstream.sh nginx-go"
-description = "NGINX decoded-URI proxy to Go ServeMux baseline"

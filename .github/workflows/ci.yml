@@ -48,50 +48,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  downstream:
-    name: Downstream (${{ matrix.backend }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        backend:
-          - apache
-          - express
-          - go
-          - nginx-go
-          - axum
-          - sveltekit
-          - nginx-apache
-          - nginx-express
-          - tomcat-spring
-          - nginx-axum
-          - nginx-raw-express
-          - apache-proxy-express
-          - nginx-nginx-express
-          - nginx-raw-nginx-apache
-          - apache-proxy-nginx-express
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-      - uses: Swatinem/rust-cache@49a0bdc70d2e1b713ca9e2869b211fcce03d3c1c # v2
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
-        with:
-          install: false
-      - name: Run downstream parsing profiles
-        env:
-          DOWNSTREAM_BACKEND: ${{ matrix.backend }}
-        run: mise run test-downstream "$DOWNSTREAM_BACKEND"
-      - name: Save downstream observations and server logs
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: downstream-${{ matrix.backend }}
-          path: target/downstream/
-          if-no-files-found: ignore
-
   quality:
     name: quality (stable)
     runs-on: ubuntu-latest
@@ -122,9 +78,6 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: stable
         run: mise run test
-
-      - name: Test downstream topology wiring and cleanup
-        run: python3 -B scripts/test-downstream-runner.py
 
       - name: Test mutation outcome gate
         run: python3 -B scripts/test-mutation-outcomes.py
