@@ -1,11 +1,10 @@
 [package]
 name = "huskarl-route-guard"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.92"
 description = "Path-to-rule routing with a path-confusion (parser differential) guard for authorization layers."
 repository = "https://github.com/huskarl-rs/huskarl-route-guard"
-homepage = "https://github.com/huskarl-rs/huskarl-route-guard"
 documentation = "https://docs.rs/huskarl-route-guard"
 license = "MIT OR Apache-2.0"
 keywords = ["security", "authorization", "routing", "path-traversal"]
