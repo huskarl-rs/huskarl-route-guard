@@ -17,8 +17,8 @@ tested topology and the implications of selecting among multiple backends.
 ## Direct versions and configurations
 
 All fixtures run on Linux. Node-based fixtures use Node.js 24.21.0. Container image
-digests and dependency lockfiles in `tests/downstream/` fix the complete tested
-environment; version numbers alone do not describe the entire deployment.
+digests and dependency lockfiles in the [conformance repository](https://github.com/huskarl-rs/huskarl-route-guard-conformance)
+under `tests/downstream/` fix the tested environment.
 
 Every row uses [`DecodeDepth::UpToOne`](crate::DecodeDepth::UpToOne), the default
 [`GuardMode::RejectAmbiguous`](crate::GuardMode::RejectAmbiguous), and the built-in
@@ -153,7 +153,7 @@ handlers need their own policy mapping and tests.
 ## Evidence for additional settings
 
 All nineteen recommended profiles passed with zero observed policy mismatches.
-The shared 7,024-path corpus combines grammar-generated delimiter injections,
+The shared corpus combines grammar-generated delimiter injections,
 mixed case, content escapes, double escapes, and separator transformations across
 seven policy layouts, including one with a distinct policy for each fixture route
 ID. The grammar table is independent of the guard's structural classes. Each
@@ -303,13 +303,14 @@ chain validation and cannot inherit a safety claim from the component profiles.
 
 ## Running the tests
 
-Reproduce the baseline with `mise run test-downstream`, or select a backend with
+Follow the [conformance setup instructions](https://github.com/huskarl-rs/huskarl-route-guard-conformance#run-locally).
+From that checkout, reproduce the baseline with `mise run test-downstream`, or select a backend with
 `mise run test-downstream express`. The task uses a local Docker-compatible daemon
-on macOS or Linux; GitHub Actions runs the same task on Ubuntu. Node dependencies
+on macOS or Linux. Conformance CI runs the same suite on Ubuntu. Node dependencies
 are installed with pnpm inside the fixtures. Per-request reports and server logs
 are written to `target/downstream/` and retained as CI artifacts.
 
-The repository's `tests/downstream/README.md` describes execution and report formats;
+The [runner guide](https://github.com/huskarl-rs/huskarl-route-guard-conformance/blob/main/tests/downstream/README.md) describes execution and report formats;
 `tests/downstream/profiles.rs` records the guard configurations and removal runs.
 See [How the security claim is tested](crate::_docs::explanation::testing) for the
 relationship between these deployment tests and the in-process model tests.
